@@ -19,10 +19,10 @@ jobs:
           printf 'android.useAndroidX=true\nandroid.nonTransitiveRClass=true\n' > gradle.properties
           cat gradle.properties
 
-      - name: Use stable Health Connect version
+      - name: Use available Health Connect version
         working-directory: SleepTracker
         run: |
-          sed -i 's/connect-client:1.1.0-alpha12/connect-client:1.0.0/' app/build.gradle.kts
+          sed -i 's/connect-client:1.1.0-alpha12/connect-client:1.1.0-alpha07/' app/build.gradle.kts
           grep "connect-client" app/build.gradle.kts
 
       - name: Set up Java 17
