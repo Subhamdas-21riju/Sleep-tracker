@@ -13,6 +13,12 @@ jobs:
       - name: Unzip project
         run: unzip -q SleepTracker.zip
 
+      - name: Enable AndroidX
+        working-directory: SleepTracker
+        run: |
+          printf 'android.useAndroidX=true\nandroid.nonTransitiveRClass=true\n' > gradle.properties
+          cat gradle.properties
+
       - name: Use stable Health Connect version
         working-directory: SleepTracker
         run: |
