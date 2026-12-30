@@ -13,10 +13,15 @@ jobs:
       - name: Unzip project
         run: unzip -q SleepTracker.zip
 
-      - name: Enable AndroidX
+      - name: Configure Gradle and AndroidX
         working-directory: SleepTracker
         run: |
-          printf 'android.useAndroidX=true\nandroid.nonTransitiveRClass=true\n' > gradle.properties
+          cat > gradle.properties << 'EOF'
+          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
           cat gradle.properties
 
       - name: Use available Health Connect version
