@@ -22,13 +22,17 @@ jobs:
           android.useAndroidX=true
           android.nonTransitiveRClass=true
           EOF
-          cat gradle.properties
 
       - name: Use available Health Connect version
         working-directory: SleepTracker
         run: |
           sed -i 's/connect-client:1.1.0-alpha12/connect-client:1.1.0-alpha07/' app/build.gradle.kts
-          grep "connect-client" app/build.gradle.kts
+
+      - name: Fix nullable Intent in service
+        working-directory: SleepTracker
+        run: |
+          sed -i 's/intent\.getStringExtra/intent?.getStringExtra/' app/src/main/java/com/example/sleeptracker/service/SleepTrackingService.kt
+          grep -n "getStringExtra" app/src/main/java/com/example/sleeptracker/service/SleepTrackingService.kt
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -48,11 +52,14 @@ jobs:
           set -o pipefail
           gradle :app:assembleDebug --no-daemon 2>&1 | tee build.log
 
-      - name: Show error summary
+      - name: Show compile errors
         if: failure()
         working-directory: SleepTracker
         run: |
-          grep -n -A15 "What went wrong" build.log || tail -n 60 build.log
+          echo "=== Kotlin errors ==="
+          grep -n "^e: " build.log || true
+          echo "=== Gradle summary ==="
+          grep -n -A8 "What went wrong" build.log || true
 
       - name: Upload build log
         if: always()
